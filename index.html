@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Perfume Collection</title>
+<style>
+:root{
+  --bg:#fbf6f3;--panel:#fffdfc;--pink:#e8c5ce;--pink-dark:#bd8293;
+  --rose:#f4e3e7;--ink:#463b3d;--muted:#8d7e81;--line:#eee1e2;
+  --gold:#b58a54;--shadow:0 12px 35px rgba(111,75,84,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:245px 1fr;min-height:100vh}
+.sidebar{background:#fffaf9;border-right:1px solid var(--line);padding:30px 20px;display:flex;flex-direction:column;gap:28px}
+.brand{padding:4px 8px}
+.brand-mark{width:42px;height:42px;border-radius:15px;background:var(--rose);display:grid;place-items:center;font-size:22px;margin-bottom:14px}
+.brand h1{font-family:Georgia,serif;font-weight:500;font-size:22px;line-height:1.15;margin:0}
+.brand p{font-size:10px;letter-spacing:2px;color:var(--muted);margin:8px 0 0}
+.nav{display:grid;gap:7px}
+.nav button{border:0;background:transparent;color:var(--muted);text-align:left;padding:12px 14px;border-radius:12px;font-size:14px}
+.nav button.active,.nav button:hover{background:var(--rose);color:#805b66}
+.sidebar-note{margin-top:auto;background:#f8edef;padding:16px;border-radius:16px;color:#886c73;font-size:12px;line-height:1.6}
+main{padding:38px clamp(22px,4vw,60px);max-width:1450px;width:100%;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:32px}
+.eyebrow{font-size:10px;letter-spacing:2px;color:var(--pink-dark);font-weight:700;text-transform:uppercase}
+h2{font-family:Georgia,serif;font-size:34px;font-weight:500;margin:7px 0}
+.subtitle{color:var(--muted);font-size:13px;margin:0}
+.top-actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 15px;border-radius:11px;font-size:12px}
+.btn.primary{background:var(--pink-dark);border-color:var(--pink-dark);color:white}
+.btn:hover{filter:brightness(.98);transform:translateY(-1px)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:32px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:var(--shadow)}
+.stat span{font-size:11px;color:var(--muted)}
+.stat strong{display:block;font-family:Georgia,serif;font-size:29px;font-weight:500;margin-top:8px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:25px 0 15px}
+.section-head h3{font-family:Georgia,serif;font-size:23px;font-weight:500;margin:0}
+.controls{display:flex;gap:9px;flex-wrap:wrap}
+input,select,textarea{background:white;border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--ink);outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--pink-dark);box-shadow:0 0 0 3px #e8c5ce35}
+.search{width:min(260px,100%)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:var(--shadow);position:relative}
+.photo{height:165px;background:linear-gradient(135deg,#f7e9ec,#f7f1ed);display:grid;place-items:center;color:#bd9ba4;font-size:42px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+.card-body{padding:15px}
+.card-top{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.card h4{font-family:Georgia,serif;font-size:19px;font-weight:500;margin:0 0 4px}
+.brand-name{font-size:11px;color:var(--muted)}
+.favorite{border:0;background:transparent;color:#c69aa5;font-size:20px;padding:0 2px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.tag{background:#f8edef;color:#956d79;padding:5px 8px;border-radius:20px;font-size:10px}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--line);padding-top:11px;margin-top:10px}
+.detail small{display:block;color:var(--muted);font-size:10px;margin-bottom:3px}
+.detail b{font-size:12px;font-weight:600}
+.description{font-size:11px;color:#77696c;line-height:1.5;margin:12px 0 0}
+.description a{color:var(--pink-dark);text-decoration:none;font-weight:600}
+.description a:hover{text-decoration:underline}
+.card-actions{display:flex;gap:7px;margin-top:13px}
+.card-actions button{flex:1;padding:8px;border:1px solid var(--line);background:white;border-radius:8px;font-size:11px;color:var(--muted)}
+.empty{border:1px dashed #dfc5cc;border-radius:17px;padding:45px 20px;text-align:center;color:var(--muted);grid-column:1/-1}
+.empty b{display:block;color:var(--ink);font-family:Georgia,serif;font-size:20px;font-weight:500;margin-bottom:7px}
+.page{display:none}.page.active{display:block}
+
+/* Spaziatura e leggibilità migliorate nel form */
+.form-wrap{max-width:850px;background:white;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:var(--shadow)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;row-gap:26px}
+.field{display:flex;flex-direction:column}
+.field label{display:block;font-size:12px;font-weight:600;color:#665558;margin:0 0 9px}
+.field.full{grid-column:1/-1}
+.form-divider{grid-column:1/-1;border:0;border-top:1px solid var(--line);margin:4px 0}
+.concentration-options{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.concentration-options label{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  background:#fbf6f3;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:10px 13px;
+  margin:0;
+  font-weight:400;
+  cursor:pointer;
+}
+.concentration-options input{
+  width:auto;
+  accent-color:var(--pink-dark);
+}
+textarea{min-height:92px;resize:vertical}
+.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+.hint{font-size:11px;color:var(--muted);line-height:1.55;margin-top:8px}
+.lookup{display:flex;gap:10px;align-items:center}
+.lookup input{flex:1}
+.lookup button{white-space:nowrap}
+.notice{background:#fbf1f3;border:1px solid #f0dfe3;padding:13px 15px;border-radius:12px;color:#866a72;font-size:12px;line-height:1.55;margin-bottom:20px}
+.stats-panel{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:20px}
+.panel h4{font-family:Georgia,serif;font-size:19px;font-weight:500;margin:0 0 15px}
+.bar-row{display:grid;grid-template-columns:100px 1fr 35px;gap:9px;align-items:center;margin:12px 0;font-size:11px}
+.bar{height:8px;border-radius:20px;background:#f4e8eb;overflow:hidden}.bar i{display:block;height:100%;background:#d6a8b5;border-radius:20px}
+.toast{position:fixed;bottom:22px;right:22px;background:#55464a;color:white;padding:12px 17px;border-radius:12px;font-size:12px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.app{grid-template-columns:1fr}.sidebar{padding:15px;gap:12px;border-right:0;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px}.brand-mark{margin:0}.brand p{margin-top:4px}.nav{grid-template-columns:repeat(4,1fr)}.nav button{text-align:center;padding:10px 5px;font-size:11px}.sidebar-note{display:none}main{padding:25px 16px}.topbar{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:24px}.form-grid,.stats-panel{grid-template-columns:1fr;row-gap:22px}.field.full{grid-column:auto}.form-divider{grid-column:auto}.section-head{align-items:flex-start;flex-direction:column}.lookup{flex-direction:column;align-items:stretch}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">✿</div><div><h1>My Perfume<br>Collection</h1><p>YOUR PERSONAL SCENT LIBRARY</p></div></div>
+  <nav class="nav">
+    <button class="active" data-page="home">⌂ &nbsp; Panoramica</button>
+    <button data-page="collection">♡ &nbsp; Collezione</button>
+    <button data-page="add">＋ &nbsp; Aggiungi</button>
+    <button data-page="stats">▤ &nbsp; Statistiche</button>
+  </nav>
+  <div class="sidebar-note">“A perfume is a memory you can wear.”<br><br>Il tuo piccolo archivio di fragranze, sempre a portata di mano.</div>
+</aside>
+<main>
+  <div class="topbar">
+    <div><div class="eyebrow">Il tuo archivio personale</div><h2 id="pageTitle">La tua collezione</h2><p class="subtitle" id="pageSubtitle">Tutti i tuoi profumi, in un unico posto.</p></div>
+    <div class="top-actions"><button class="btn" id="exportBtn">↓ Esporta backup</button><button class="btn" id="importBtn">↑ Importa backup</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+  </div>
+
+  <section class="page active" id="home">
+    <div class="stats">
+      <div class="stat"><span>Profumi diversi</span><strong id="statKinds">0</strong></div>
+      <div class="stat"><span>Campioncini totali</span><strong id="statVials">0</strong></div>
+      <div class="stat"><span>Quantità complessiva</span><strong id="statMl">0 ml</strong></div>
+      <div class="stat"><span>Somma prezzi flaconi originali</span><strong id="statValue">€ 0</strong></div>
+    </div>
+    <div class="section-head"><div><h3>Ultimi inserimenti</h3><p class="subtitle">Le fragranze aggiunte di recente.</p></div><button class="btn" onclick="showPage('collection')">Vedi tutta la collezione →</button></div>
+    <div class="grid" id="recentGrid"></div>
+  </section>
+
+  <section class="page" id="collection">
+    <div class="section-head"><div><h3>Tutti i tuoi profumi</h3><p class="subtitle">Cerca, filtra e consulta la tua raccolta.</p></div><div class="controls"><input class="search" id="search" placeholder="Cerca profumo, marca o nota olfattiva…"><select id="filterFamily" style="width:160px"><option value="">Tutte le famiglie</option><option>Floreale</option><option>Orientale</option><option>Legnosa</option><option>Agrumata</option><option>Fresca</option><option>Gourmand</option><option>Chypre</option><option>Fougère</option><option>Altra</option></select><select id="filterFav" style="width:135px"><option value="">Tutti</option><option value="yes">Preferiti ★</option></select></div></div>
+    <div class="grid" id="collectionGrid"></div>
+  </section>
+
+  <section class="page" id="add">
+    <div class="notice"><b>Inserimento assistito:</b> scrivi marca e nome e usa “Cerca informazioni” per aprire una ricerca web. Puoi poi riportare qui le informazioni trovate e modificarle liberamente. Alcuni dati olfattivi possono variare in base alla versione del profumo.</div>
+    <div class="form-wrap">
+      <form id="perfumeForm">
+        <input type="hidden" id="editId">
+        <div class="form-grid">
+          <div class="field">
+            <label for="name">Nome del profumo *</label>
+            <input id="name" required placeholder="Es. Libre">
+          </div>
+
+          <div class="field">
+            <label for="brand">Marca *</label>
+            <input id="brand" required placeholder="Es. Yves Saint Laurent">
+          </div>
+
+          <div class="field full">
+            <label for="lookupQuery">Ricerca rapida online</label>
+            <div class="lookup">
+              <input id="lookupQuery" placeholder="Marca e nome del profumo">
+              <button class="btn" type="button" id="lookupBtn">⌕ Cerca informazioni</button>
+            </div>
+            <div class="hint">Si aprirà una ricerca in una nuova scheda. La compilazione dei dati resta sotto il tuo controllo.</div>
+          </div>
+
+          <div class="field full">
+            <label>Concentrazione</label>
+            <div class="concentration-options">
+              <label><input type="radio" name="concentration" value="Parfum / Extrait de Parfum"> Parfum / Extrait de Parfum</label>
+              <label><input type="radio" name="concentration" value="Eau de Parfum (EDP)"> Eau de Parfum (EDP)</label>
+              <label><input type="radio" name="concentration" value="Eau de Parfum intense"> Eau de Parfum Intense</label>
+              <label><input type="radio" name="concentration" value="Eau de Toilette (EDT)"> Eau de Toilette (EDT)</label>
+              <label><input type="radio" name="concentration" value="Eau de Cologne (EDC)"> Eau de Cologne (EDC)</label>
+              <label><input type="radio" name="concentration" value="Eau Fraîche"> Eau Fraîche</label>
+              <label><input type="radio" name="concentration" value="Altro"> Altro</label>
+            </div>
+          </div>
+
+          <hr class="form-divider">
+
+          <div class="field">
+            <label for="count">Numero di campioncini *</label>
+            <input id="count" type="number" min="1" step="1" required value="1">
+          </div>
+
+          <div class="field">
+            <label for="ml">Volume di ogni campioncino (ml) *</label>
+            <input id="ml" type="number" min="0.1" step="0.1" required placeholder="Es. 2">
+          </div>
+
+          <div class="field">
+            <label for="bottlePrice">Prezzo del flacone originale (€)</label>
+            <input id="bottlePrice" type="number" min="0" step="0.01" placeholder="Es. 145">
+          </div>
+
+          <div class="field">
+            <label for="bottleSize">Formato del flacone originale (ml)</label>
+            <input id="bottleSize" type="number" min="0" step="1" placeholder="Es. 100">
+          </div>
+
+          <div class="field full">
+            <label for="bottleSite">Link del sito dove hai trovato il prezzo</label>
+            <input id="bottleSite" type="url" placeholder="https://...">
+          </div>
+
+          <hr class="form-divider">
+
+          <div class="field full">
+            <label for="family">Famiglia olfattiva</label>
+            <select id="family">
+              <option value="">Seleziona…</option>
+              <option>Floreale</option>
+              <option>Orientale</option>
+              <option>Legnosa</option>
+              <option>Agrumata</option>
+              <option>Fresca</option>
+              <option>Gourmand</option>
+              <option>Chypre</option>
+              <option>Fougère</option>
+              <option>polveroso (poudré)</option>
+              <option>aromatico</option>
+              <option>Altra</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="topNotes">Note di testa</label>
+            <input id="topNotes" placeholder="Es. bergamotto, mandarino, lavanda">
+          </div>
+
+          <div class="field full">
+            <label for="heartNotes">Note di cuore</label>
+            <input id="heartNotes" placeholder="Es. gelsomino, rosa, fiori d'arancio">
+          </div>
+
+          <div class="field full">
+            <label for="baseNotes">Note di fondo</label>
+            <input id="baseNotes" placeholder="Es. vaniglia, muschio, ambra">
+          </div>
+
+          <hr class="form-divider">
+
+          <div class="field full">
+            <label for="description">Com'è il profumo? La tua descrizione</label>
+            <textarea id="description" placeholder="Dolce, intenso, delicato… Quando lo indosseresti? Che sensazione ti dà?"></textarea>
+          </div>
+
+          <div class="field full">
+            <label for="photo">Foto (facoltativa)</label>
+            <input id="photo" type="file" accept="image/*">
+            <div class="hint">La foto viene salvata nel browser insieme alla scheda. Per non appesantire troppo l'archivio, usa immagini non troppo grandi.</div>
+          </div>
+
+          <div class="field full">
+            <label style="margin:0;font-weight:500;cursor:pointer">
+              <input id="favorite" type="checkbox" style="width:auto;accent-color:#bd8293;margin-right:8px">
+              Aggiungi ai preferiti
+            </label>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn" id="cancelEdit">Annulla</button>
+          <button class="btn primary" type="submit">Salva profumo</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="page" id="stats">
+    <div class="stats">
+      <div class="stat"><span>Spesa registrata</span><strong id="spentValue">€ 0</strong></div>
+      <div class="stat"><span>Prezzo medio per campioncino</span><strong id="avgPrice">€ 0</strong></div>
+    </div>
+    <div class="stats-panel">
+      <div class="panel"><h4>Famiglie olfattive</h4><div id="familyStats"></div></div>
+      <div class="panel"><h4>Marche presenti</h4><div id="brandStats"></div></div>
+    </div>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='myPerfumeCollection_v1';
+let perfumes=load();
+let pendingPhoto='';
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(perfumes));render()}catch(e){alert('Lo spazio di archiviazione del browser potrebbe essere esaurito. Esporta un backup e prova con foto più piccole.');}}
+function money(n){return new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n)||0)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function safeUrl(u){try{const parsed=new URL(String(u||''));return ['http:','https:'].includes(parsed.protocol)?parsed.href:''}catch{return ''}}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const titles={home:['La tua collezione','Tutti i tuoi profumi, in un unico posto.'],collection:['I miei profumi','La tua raccolta completa, da esplorare.'],add:['Aggiungi un profumo','Inserisci una nuova fragranza nel tuo archivio.'],stats:['Le tue statistiche','Uno sguardo d’insieme alla tua collezione.']};document.getElementById('pageTitle').textContent=titles[id][0];document.getElementById('pageSubtitle').textContent=titles[id][1];if(id==='add'&&!document.getElementById('editId').value)document.getElementById('name').focus();render()}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+
+function card(p){
+  const ml=Number(p.ml||0);
+  const count=Number(p.count||0);
+  const totalMl=Number((ml*count).toFixed(1));
+  const siteUrl=safeUrl(p.bottleSite);
+  const legacyText=p.notes||p.legacyNotes||'';
+  return `<article class="card">
+    <div class="photo">${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.name)}">`:'✿'}</div>
+    <div class="card-body">
+      <div class="card-top">
+        <div><h4>${esc(p.name)}</h4><div class="brand-name">${esc(p.brand)}</div></div>
+        <button class="favorite" title="Preferito" onclick="toggleFav('${p.id}')">${p.favorite?'★':'☆'}</button>
+      </div>
+      <div class="tags">
+        ${p.family?`<span class="tag">${esc(p.family)}</span>`:''}
+        ${p.concentration?`<span class="tag">${esc(p.concentration)}</span>`:''}
+        <span class="tag">${totalMl} ml totali</span>
+      </div>
+      <div class="details">
+        <div class="detail"><small>Campioncini</small><b>${count} × ${ml} ml</b></div>
+        <div class="detail"><small>Prezzo flacone originale</small><b>${p.bottlePrice ? money(p.bottlePrice) : 'Non indicato'}</b></div>
+        <div class="detail"><small>Formato originale</small><b>${p.bottleSize ? esc(p.bottleSize) + ' ml' : 'Non indicato'}</b></div>
+      </div>
+      ${siteUrl?`<p class="description"><a href="${esc(siteUrl)}" target="_blank" rel="noopener noreferrer">Visualizza il sito del prezzo</a></p>`:''}
+      ${p.topNotes?`<p class="description"><b>Note di testa:</b> ${esc(p.topNotes)}</p>`:''}
+      ${p.heartNotes?`<p class="description"><b>Note di cuore:</b> ${esc(p.heartNotes)}</p>`:''}
+      ${p.baseNotes?`<p class="description"><b>Note di fondo:</b> ${esc(p.baseNotes)}</p>`:''}
+      ${legacyText?`<p class="description"><b>Note:</b> ${esc(legacyText)}</p>`:''}
+      ${p.description?`<p class="description">${esc(p.description)}</p>`:''}
+      <div class="card-actions">
+        <button onclick="editPerfume('${p.id}')">Modifica</button>
+        <button onclick="deletePerfume('${p.id}')">Elimina</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function render(){
+  const totalVials=perfumes.reduce((s,p)=>s+Number(p.count||0),0);
+  const totalMl=perfumes.reduce((s,p)=>s+Number(p.ml||0)*Number(p.count||0),0);
+  const totalValue=perfumes.reduce((s,p)=>s+Number(p.bottlePrice||0),0);
+  const avgPerVial=totalVials>0 ? totalValue/totalVials : 0;
+
+  document.getElementById('statKinds').textContent=perfumes.length;
+  document.getElementById('statVials').textContent=totalVials;
+  document.getElementById('statMl').textContent=Number(totalMl.toFixed(1))+' ml';
+  document.getElementById('statValue').textContent=money(totalValue);
+  document.getElementById('spentValue').textContent=money(totalValue);
+  document.getElementById('avgPrice').textContent=money(avgPerVial);
+
+  let sorted=[...perfumes].reverse();
+  document.getElementById('recentGrid').innerHTML=sorted.slice(0,3).map(card).join('')||'<div class="empty"><b>La tua collezione inizia qui</b>Aggiungi il tuo primo campioncino per vederlo comparire.</div>';
+
+  let q=(document.getElementById('search')?.value||'').toLowerCase(),
+      f=document.getElementById('filterFamily')?.value||'',
+      fav=document.getElementById('filterFav')?.value||'';
+
+  let filtered=perfumes.filter(p=>{
+    let searchable=[
+      p.name,
+      p.brand,
+      p.family,
+      p.concentration,
+      p.topNotes,
+      p.heartNotes,
+      p.baseNotes,
+      p.notes,
+      p.legacyNotes,
+      p.description
+    ].join(' ').toLowerCase();
+
+    return searchable.includes(q) && (!f||p.family===f) && (!fav||p.favorite);
+  });
+
+  document.getElementById('collectionGrid').innerHTML=filtered.map(card).join('')||'<div class="empty"><b>Nessun profumo trovato</b>Prova a cambiare la ricerca oppure aggiungi una fragranza.</div>';
+  drawBars('familyStats',countBy('family'));
+  drawBars('brandStats',countBy('brand'));
+}
+
+function countBy(key){let o={};perfumes.forEach(p=>{let k=p[key]||'Non specificato';o[k]=(o[k]||0)+Number(p.count||1)});return Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,8)}
+function drawBars(id,data){let el=document.getElementById(id);if(!data.length){el.innerHTML='<p class="subtitle">I dati compariranno quando aggiungerai dei profumi.</p>';return}let max=Math.max(...data.map(x=>x[1]));el.innerHTML=data.map(([k,v])=>`<div class="bar-row"><span>${esc(k)}</span><div class="bar"><i style="width:${v/max*100}%"></i></div><b>${v}</b></div>`).join('')}
+
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('filterFamily').addEventListener('change',render);
+document.getElementById('filterFav').addEventListener('change',render);
+
+document.getElementById('lookupBtn').addEventListener('click',()=>{
+  let q=document.getElementById('lookupQuery').value.trim() || [document.getElementById('brand').value,document.getElementById('name').value].filter(Boolean).join(' ');
+  if(!q){toast('Inserisci prima marca e nome');return}
+  window.open('https://www.google.com/search?q='+encodeURIComponent(q+' profumo note olfattive famiglia olfattiva'),'_blank','noopener');
+});
+document.getElementById('name').addEventListener('input',syncLookup);
+document.getElementById('brand').addEventListener('input',syncLookup);
+function syncLookup(){document.getElementById('lookupQuery').value=[document.getElementById('brand').value,document.getElementById('name').value].filter(Boolean).join(' ')}
+document.getElementById('lookupQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('lookupBtn').click()}});
+
+document.getElementById('photo').addEventListener('change',e=>{
+  let file=e.target.files[0];
+  if(!file){pendingPhoto='';return}
+  if(file.size>2*1024*1024){toast('Scegli una foto sotto i 2 MB');e.target.value='';return}
+  let r=new FileReader();
+  r.onload=()=>pendingPhoto=r.result;
+  r.readAsDataURL(file);
+});
+
+document.getElementById('perfumeForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  let id=document.getElementById('editId').value;
+  let old=perfumes.find(p=>p.id===id);
+  let p={
+    id:id||crypto.randomUUID(),
+    name:document.getElementById('name').value.trim(),
+    brand:document.getElementById('brand').value.trim(),
+    concentration:document.querySelector('input[name="concentration"]:checked')?.value || '',
+    ml:Number(document.getElementById('ml').value),
+    count:Number(document.getElementById('count').value),
+    family:document.getElementById('family').value,
+    topNotes:document.getElementById('topNotes').value.trim(),
+    heartNotes:document.getElementById('heartNotes').value.trim(),
+    baseNotes:document.getElementById('baseNotes').value.trim(),
+    bottlePrice:Number(document.getElementById('bottlePrice').value||0),
+    bottleSize:Number(document.getElementById('bottleSize').value||0),
+    bottleSite:document.getElementById('bottleSite').value.trim(),
+    legacyNotes:old?.legacyNotes||old?.notes||'',
+    description:document.getElementById('description').value.trim(),
+    favorite:document.getElementById('favorite').checked,
+    photo:pendingPhoto||(old?.photo||'')
+  };
+  if(old)perfumes=perfumes.map(x=>x.id===id?p:x);
+  else perfumes.push(p);
+  save();resetForm();showPage('collection');
+  toast(old?'Profumo aggiornato':'Profumo aggiunto alla collezione');
+});
+
+function resetForm(){
+  document.getElementById('perfumeForm').reset();
+  document.getElementById('editId').value='';
+  document.getElementById('count').value=1;
+  pendingPhoto='';
+  document.getElementById('photo').value='';
+  document.querySelector('#add .btn.primary').textContent='Salva profumo';
+}
+
+function editPerfume(id){
+  let p=perfumes.find(x=>x.id===id);
+  if(!p)return;
+  showPage('add');
+  document.querySelectorAll('input[name="concentration"]').forEach(input=>{
+    input.checked = input.value === (p.concentration || '');
+  });
+  ['name','brand','ml','count','family','topNotes','heartNotes','baseNotes','bottlePrice','bottleSize','bottleSite','description'].forEach(k=>{
+    document.getElementById(k).value = p[k] ?? '';
+  });
+  document.getElementById('favorite').checked=!!p.favorite;
+  pendingPhoto=p.photo||'';
+  syncLookup();
+  document.querySelector('#add .btn.primary').textContent='Salva modifiche';
+}
+
+function deletePerfume(id){let p=perfumes.find(x=>x.id===id);if(p&&confirm(`Vuoi eliminare "${p.name}" dalla collezione?`)){perfumes=perfumes.filter(x=>x.id!==id);save();toast('Profumo eliminato')}}
+function toggleFav(id){perfumes=perfumes.map(p=>p.id===id?{...p,favorite:!p.favorite}:p);save()}
+document.getElementById('cancelEdit').addEventListener('click',()=>{resetForm();showPage('collection')});
+document.getElementById('exportBtn').addEventListener('click',()=>{let blob=new Blob([JSON.stringify(perfumes,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-perfume-collection-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Backup esportato')});
+document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change',e=>{let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);if(!Array.isArray(data))throw Error();if(confirm('Importare il backup? I dati attuali verranno sostituiti.')){perfumes=data;save();toast('Backup importato')}}catch(err){alert('File di backup non valido.')}e.target.value=''};r.readAsText(file)});
+render();
+</script>
+</body>
+</html>

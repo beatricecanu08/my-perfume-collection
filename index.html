@@ -57,40 +57,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--pink-dark);box-shadow
 .details{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--line);padding-top:11px;margin-top:10px}
 .detail small{display:block;color:var(--muted);font-size:10px;margin-bottom:3px}
 .detail b{font-size:12px;font-weight:600}
-.quantity-control{
-  display:flex;
-  align-items:center;
-  gap:9px;
-  margin-top:3px;
-}
-
-.quantity-control button{
-  width:25px;
-  height:25px;
-  border:1px solid var(--line);
-  background:var(--rose);
-  color:#805b66;
-  border-radius:7px;
-  font-size:16px;
-  display:grid;
-  place-items:center;
-  padding:0;
-}
-
-.quantity-control button:hover{
-  background:var(--pink);
-}
-
-.quantity-control b{
-  font-size:13px;
-  min-width:12px;
-  text-align:center;
-}
-
-.quantity-control span{
-  font-size:11px;
-  color:var(--muted);
-}
 .description{font-size:11px;color:#77696c;line-height:1.5;margin:12px 0 0}
 .description a{color:var(--pink-dark);text-decoration:none;font-weight:600}
 .description a:hover{text-decoration:underline}
@@ -142,83 +108,6 @@ textarea{min-height:92px;resize:vertical}
 .bar{height:8px;border-radius:20px;background:#f4e8eb;overflow:hidden}.bar i{display:block;height:100%;background:#d6a8b5;border-radius:20px}
 .toast{position:fixed;bottom:22px;right:22px;background:#55464a;color:white;padding:12px 17px;border-radius:12px;font-size:12px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
 .toast.show{opacity:1;transform:translateY(0)}
-.modal-overlay{
-  position:fixed;
-  inset:0;
-  background:rgba(60,40,45,.38);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  z-index:1000;
-  backdrop-filter:blur(4px);
-}
-
-.modal-overlay[hidden]{
-  display:none;
-}
-
-.duplicate-modal{
-  background:#fffdfc;
-  border:1px solid var(--line);
-  border-radius:22px;
-  padding:32px;
-  width:100%;
-  max-width:430px;
-  text-align:center;
-  box-shadow:0 20px 60px rgba(80,45,55,.18);
-  animation:popupAppear .25s ease;
-}
-
-.duplicate-icon{
-  width:58px;
-  height:58px;
-  margin:0 auto 17px;
-  border-radius:20px;
-  background:var(--rose);
-  color:var(--pink-dark);
-  display:grid;
-  place-items:center;
-  font-size:29px;
-}
-
-.duplicate-modal h3{
-  font-family:Georgia,serif;
-  font-size:25px;
-  font-weight:500;
-  margin:0 0 12px;
-}
-
-.duplicate-modal p{
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.6;
-  margin:0 0 24px;
-}
-
-.duplicate-actions{
-  display:flex;
-  justify-content:center;
-  gap:9px;
-  flex-wrap:wrap;
-}
-
-@keyframes popupAppear{
-  from{
-    opacity:0;
-    transform:translateY(12px) scale(.97);
-  }
-  to{
-    opacity:1;
-    transform:translateY(0) scale(1);
-  }
-}
-
-@media(max-width:450px){
-  .duplicate-actions{
-    flex-direction:column;
-  }
-}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.app{grid-template-columns:1fr}.sidebar{padding:15px;gap:12px;border-right:0;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px}.brand-mark{margin:0}.brand p{margin-top:4px}.nav{grid-template-columns:repeat(4,1fr)}.nav button{text-align:center;padding:10px 5px;font-size:11px}.sidebar-note{display:none}main{padding:25px 16px}.topbar{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:24px}.form-grid,.stats-panel{grid-template-columns:1fr;row-gap:22px}.field.full{grid-column:auto}.form-divider{grid-column:auto}.section-head{align-items:flex-start;flex-direction:column}.lookup{flex-direction:column;align-items:stretch}}
 </style>
@@ -265,12 +154,14 @@ textarea{min-height:92px;resize:vertical}
         <div class="form-grid">
           <div class="field">
             <label for="name">Nome del profumo *</label>
-            <input id="name" required placeholder="Es. Libre">
+            <input id="name" list="perfumeSuggestions" required placeholder="Es. Libre">
+            <datalist id="perfumeSuggestions"></datalist>
           </div>
 
           <div class="field">
             <label for="brand">Marca *</label>
-            <input id="brand" required placeholder="Es. Yves Saint Laurent">
+            <input id="brand" list="brandSuggestions" required placeholder="Es. Yves Saint Laurent">
+            <datalist id="brandSuggestions"></datalist>
           </div>
 
           <div class="field full">
@@ -398,34 +289,49 @@ textarea{min-height:92px;resize:vertical}
 </main>
 </div>
 <div class="toast" id="toast"></div>
-
-<div class="modal-overlay" id="duplicateModal" hidden>
-  <div class="duplicate-modal">
-    <div class="duplicate-icon">✿</div>
-
-    <h3>Un piccolo promemoria!</h3>
-
-    <p id="duplicateMessage">
-      Questo profumo è già presente nella tua collezione.
-    </p>
-
-    <div class="duplicate-actions">
-      <button type="button" class="btn" id="duplicateCancel">
-        Torna al modulo
-      </button>
-
-      <button type="button" class="btn primary" id="duplicateView">
-        Vai alla collezione
-      </button>
-    </div>
-  </div>
-</div>
-
 <script>
 const KEY='myPerfumeCollection_v1';
+const BRAND_DEFAULTS_KEY='myPerfumeBrandDefaults_v1';
 let perfumes=load();
+let brandDefaults=loadBrandDefaults();
 let pendingPhoto='';
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function loadBrandDefaults(){try{return JSON.parse(localStorage.getItem(BRAND_DEFAULTS_KEY)||'{}')}catch(e){return {}}}
+function saveBrandDefaults(){try{localStorage.setItem(BRAND_DEFAULTS_KEY,JSON.stringify(brandDefaults))}catch(e){toast('Non è stato possibile salvare le quantità predefinite.')}}
+function normalizeBrand(value){return String(value||'').trim().toLocaleLowerCase('it-IT')}
+function brandDefaultMl(brand){
+  const key=normalizeBrand(brand);
+  if(!key)return null;
+  if(Number(brandDefaults[key])>0)return Number(brandDefaults[key]);
+  const existing=perfumes.filter(p=>normalizeBrand(p.brand)===key&&Number(p.ml)>0);
+  if(!existing.length)return null;
+  const counts={};
+  existing.forEach(p=>{const value=Number(p.ml);counts[value]=(counts[value]||0)+1});
+  const mostUsed=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0];
+  brandDefaults[key]=Number(mostUsed);
+  saveBrandDefaults();
+  return Number(mostUsed);
+}
+function updateSuggestions(){
+  const brands=[...new Set(perfumes.map(p=>String(p.brand||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'it'));
+  const names=[...new Set(perfumes.map(p=>String(p.name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'it'));
+  document.getElementById('brandSuggestions').innerHTML=brands.map(v=>`<option value="${esc(v)}"></option>`).join('');
+  document.getElementById('perfumeSuggestions').innerHTML=names.map(v=>`<option value="${esc(v)}"></option>`).join('');
+}
+function applyBrandDefault(){
+  const brand=document.getElementById('brand').value.trim();
+  if(!brand)return;
+  const known=brandDefaultMl(brand);
+  if(known!==null){document.getElementById('ml').value=known;return;}
+  const answer=prompt(`È la prima volta che inserisci ${brand}.
+Qual è la quantità standard del campioncino per questa marca (in ml)?`,document.getElementById('ml').value||'1');
+  if(answer===null)return;
+  const value=Number(String(answer).replace(',','.'));
+  if(!Number.isFinite(value)||value<=0){alert('Inserisci una quantità valida, maggiore di zero.');return;}
+  brandDefaults[normalizeBrand(brand)]=value;
+  saveBrandDefaults();
+  document.getElementById('ml').value=value;
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(perfumes));render()}catch(e){alert('Lo spazio di archiviazione del browser potrebbe essere esaurito. Esporta un backup e prova con foto più piccole.');}}
 function money(n){return new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n)||0)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -453,15 +359,7 @@ function card(p){
         <span class="tag">${totalMl} ml totali</span>
       </div>
       <div class="details">
-        <div class="detail">
-  <small>Campioncini</small>
-  <div class="quantity-control">
-    <button type="button" onclick="updateCount('${p.id}', -1)">−</button>
-    <b>${count}</b>
-    <button type="button" onclick="updateCount('${p.id}', 1)">+</button>
-    <span>× ${ml} ml</span>
-  </div>
-</div>
+        <div class="detail"><small>Campioncini</small><b>${count} × ${ml} ml</b></div>
         <div class="detail"><small>Prezzo flacone originale</small><b>${p.bottlePrice ? money(p.bottlePrice) : 'Non indicato'}</b></div>
         <div class="detail"><small>Formato originale</small><b>${p.bottleSize ? esc(p.bottleSize) + ' ml' : 'Non indicato'}</b></div>
       </div>
@@ -519,6 +417,7 @@ function render(){
   document.getElementById('collectionGrid').innerHTML=filtered.map(card).join('')||'<div class="empty"><b>Nessun profumo trovato</b>Prova a cambiare la ricerca oppure aggiungi una fragranza.</div>';
   drawBars('familyStats',countBy('family'));
   drawBars('brandStats',countBy('brand'));
+  updateSuggestions();
 }
 
 function countBy(key){let o={};perfumes.forEach(p=>{let k=p[key]||'Non specificato';o[k]=(o[k]||0)+Number(p.count||1)});return Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,8)}
@@ -535,6 +434,7 @@ document.getElementById('lookupBtn').addEventListener('click',()=>{
 });
 document.getElementById('name').addEventListener('input',syncLookup);
 document.getElementById('brand').addEventListener('input',syncLookup);
+document.getElementById('brand').addEventListener('change',applyBrandDefault);
 function syncLookup(){document.getElementById('lookupQuery').value=[document.getElementById('brand').value,document.getElementById('name').value].filter(Boolean).join(' ')}
 document.getElementById('lookupQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('lookupBtn').click()}});
 
@@ -549,27 +449,8 @@ document.getElementById('photo').addEventListener('change',e=>{
 
 document.getElementById('perfumeForm').addEventListener('submit',e=>{
   e.preventDefault();
-
   let id=document.getElementById('editId').value;
   let old=perfumes.find(p=>p.id===id);
-
-  if(!id){
-    const nome=document.getElementById('name').value.trim().toLocaleLowerCase('it-IT');
-    const marca=document.getElementById('brand').value.trim().toLocaleLowerCase('it-IT');
-
-    const doppione=perfumes.find(p=>
-      String(p.name||'').trim().toLocaleLowerCase('it-IT')===nome &&
-      String(p.brand||'').trim().toLocaleLowerCase('it-IT')===marca
-    );
-
-    if(doppione){
-      document.getElementById('duplicateMessage').textContent=
-        doppione.name+' di '+doppione.brand+' è già presente nella tua collezione. Non è stato aggiunto un nuovo prodotto.';
-
-      document.getElementById('duplicateModal').hidden=false;
-      return;
-    }
-  }
   let p={
     id:id||crypto.randomUUID(),
     name:document.getElementById('name').value.trim(),
@@ -591,6 +472,8 @@ document.getElementById('perfumeForm').addEventListener('submit',e=>{
   };
   if(old)perfumes=perfumes.map(x=>x.id===id?p:x);
   else perfumes.push(p);
+  const brandKey=normalizeBrand(p.brand);
+  if(brandKey&&!Number(brandDefaults[brandKey])&&p.ml>0){brandDefaults[brandKey]=p.ml;saveBrandDefaults();}
   save();resetForm();showPage('collection');
   toast(old?'Profumo aggiornato':'Profumo aggiunto alla collezione');
 });
@@ -623,49 +506,11 @@ function editPerfume(id){
 
 function deletePerfume(id){let p=perfumes.find(x=>x.id===id);if(p&&confirm(`Vuoi eliminare "${p.name}" dalla collezione?`)){perfumes=perfumes.filter(x=>x.id!==id);save();toast('Profumo eliminato')}}
 function toggleFav(id){perfumes=perfumes.map(p=>p.id===id?{...p,favorite:!p.favorite}:p);save()}
-function closeDuplicateModal(){
-  document.getElementById('duplicateModal').hidden=true;
-}
-
-document.getElementById('duplicateCancel').addEventListener('click',closeDuplicateModal);
-
-document.getElementById('duplicateView').addEventListener('click',()=>{
-  closeDuplicateModal();
-  showPage('collection');
-});
-
-document.getElementById('duplicateModal').addEventListener('click',e=>{
-  if(e.target.id==='duplicateModal') closeDuplicateModal();
-});
-function updateCount(id, variazione){
-  perfumes = perfumes.map(p=>{
-    if(p.id === id){
-      return {
-        ...p,
-        count: Math.max(1, Number(p.count || 1) + variazione)
-      };
-    }
-    return p;
-  });
-
-  save();
-  toast('Quantità aggiornata');
-}
 document.getElementById('cancelEdit').addEventListener('click',()=>{resetForm();showPage('collection')});
 document.getElementById('exportBtn').addEventListener('click',()=>{let blob=new Blob([JSON.stringify(perfumes,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-perfume-collection-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Backup esportato')});
 document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
 document.getElementById('importFile').addEventListener('change',e=>{let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);if(!Array.isArray(data))throw Error();if(confirm('Importare il backup? I dati attuali verranno sostituiti.')){perfumes=data;save();toast('Backup importato')}}catch(err){alert('File di backup non valido.')}e.target.value=''};r.readAsText(file)});
 render();
-
-document.querySelectorAll('#perfumeForm input:not([type="hidden"]):not([type="number"]):not([type="file"]):not([type="url"]), #perfumeForm textarea').forEach(campo=>{
-  campo.addEventListener('input',()=>{
-    let posizione = campo.selectionStart;
-
-    campo.value = campo.value.charAt(0).toUpperCase() + campo.value.slice(1);
-
-    campo.setSelectionRange(posizione,posizione);
-  });
-});
 </script>
 </body>
 </html>
